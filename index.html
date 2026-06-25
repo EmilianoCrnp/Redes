@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCNA 3 — Fundamentos de Conmutación</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="web-publication">
+    <header>
+        <span class="badge">CCNA 3 — Módulo 4 (Objetivo 4.1)</span>
+        <h1>Fundamentos de Conmutación: El Núcleo de la Conectividad en Redes Cisco</h1>
+        <div class="meta-info">Por: <strong>Juan Emiliano Corona Peña</strong></div>
+    </header>
+
+    <main>
+        <p>En el diseño de redes modernas, la eficiencia y la velocidad no son un lujo, son una necesidad. Para que la información viaje de un punto A a un punto B dentro de una red empresarial sin retrasos ni colisiones, dependemos de un componente crítico: <strong>la conmutación (switching)</strong>.</p>
+        <p>En este artículo, exploraremos los conceptos básicos de conmutación basados en las directrices de Cisco CCNA, analizando cómo los switches toman decisiones inteligentes para mover el tráfico de datos de manera óptima.</p>
+
+        <h2>1. El Rol del Switch en la Red LAN</h2>
+        <p>A diferencia de los antiguos <em>hubs</em> (concentradores), que repetían las señales por todos sus puertos creando colisiones, el switch opera de manera inteligente. Su objetivo principal es <strong>segmentar la red en dominios de colisión individuales</strong>.</p>
+        
+        <ul>
+            <li><strong>Dominio de Colisión:</strong> Cada puerto de un switch representa un dominio de colisión único. Al conectar un dispositivo a un puerto, este puede operar en modo <strong>Full-Duplex</strong> (transmitir y recibir datos al mismo tiempo) sin riesgo de colisiones.</li>
+            <li><strong>Dominio de Difusión (Broadcast):</strong> Aunque el switch segmenta las colisiones, por defecto, todos sus puertos pertenecen al mismo dominio de difusión. Si un dispositivo envía un paquete de <em>broadcast</em>, el switch lo replicará por todos los puertos activos (excepto por el que se recibió).</li>
+        </ul>
+
+        <h2>2. El Cerebro del Switch: La Tabla de Direcciones MAC</h2>
+        <p>Para saber exactamente a dónde enviar un paquete de datos, el switch utiliza la tabla <strong>CAM (Content Addressable Memory)</strong> o tabla de direcciones MAC. El proceso por el cual el switch construye y utiliza esta tabla se basa en dos funciones lógicas fundamentales:</p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>A. Aprendizaje (Learning)</h3>
+                <p>Cuando un dispositivo envía un <em>frame</em> (trama), el switch examina la <strong>dirección MAC de origen</strong>. Si la MAC no está en la tabla, la registra junto con el número del puerto por el que ingresó. Si ya existe, actualiza el temporizador de permanencia (por defecto, la dirección se borra tras 5 minutos de inactividad).</p>
+            </div>
+            <div class="card">
+                <h3>B. Reenvío (Forwarding)</h3>
+                <p>El switch examina la <strong>dirección MAC de destino</strong> de la trama entrante. Si es un <strong>Unicast Conocido</strong> (la MAC de destino está en la tabla), el switch reenvía la trama <em>únicamente</em> por el puerto asociado. Si es un <strong>Unicast Desconocido / Broadcast / Multicast</strong>, el switch realiza una acción llamada <strong>Inundación (Flooding)</strong>, enviando la trama a todos los puertos excepto al de origen.</p>
+            </div>
+        </div>
+
+        <h2>3. Métodos de Conmutación de Tramas</h2>
+        <p>Cisco implementa principalmente tres métodos de conmutación para mover las tramas a través del dispositivo, equilibrando la latencia y el control de errores:</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Método de Conmutación</th>
+                        <th>Descripción</th>
+                        <th>Ventaja Principal</th>
+                        <th>Desventaja Principal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Store-and-Forward</strong></td>
+                        <td>El switch recibe la trama <em>completa</em>, calcula el CRC (control de errores) y, si es válida, la reenvía.</td>
+                        <td><strong>Cero errores:</strong> Descarta tramas corruptas antes de enviarlas.</td>
+                        <td>Mayor latencia, ya que debe esperar a recibir toda la trama.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cut-Through</strong></td>
+                        <td>El switch lee solo los primeros 14 bytes (hasta la MAC de destino) e inmediatamente empieza a reenviar.</td>
+                        <td><strong>Latencia extremadamente baja</strong>, ideal para entornos de alto rendimiento.</td>
+                        <td>Reenvía tramas con errores (corruptas), desperdiciando ancho de banda.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Fragment-Free</strong></td>
+                        <td>Es una variación que lee los primeros <strong>64 bytes</strong> antes de reenviar (tamaño mínimo de una trama Ethernet).</td>
+                        <td>Filtra la mayoría de las colisiones sin la latencia total de Store-and-Forward.</td>
+                        <td>No detecta errores ubicados en el resto de la carga útil de la trama.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>4. Arquitectura de Memoria en los Switches</h2>
+        <p>Cuando el tráfico es alto y los puertos de salida están ocupados, el switch debe almacenar las tramas temporalmente utilizando buffers de memoria. Existen dos tipos de configuraciones:</p>
+        <ul>
+            <li><strong>Memoria basada en puertos:</strong> Cada puerto tiene una cantidad de memoria asignada de forma fija. Si un puerto se satura, las tramas pueden perderse aunque los demás puertos tengan memoria libre.</li>
+            <li><strong>Memoria compartida (Shared Memory):</strong> Todos los puertos dejen las tramas en un pozo de memoria común. El switch las enlaza dinámicamente al puerto de destino correspondiente. Esto optimiza el uso de la memoria y evita la pérdida de paquetes.</li>
+        </ul>
+
+        <div class="alert-box">
+            <h4>Resumen</h4>
+            <p>Entender la conmutación de forma clara es el paso cero antes de implementar tecnologías más avanzadas como VLANs, protocolos de árbol de expansión (STP) o agregación de enlaces (EtherChannel). Un switch bien configurado aprovecha al máximo el ancho de banda y garantiza que el tráfico fluya de forma limpia, predecible y segura.</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Juan Emiliano Corona Peña | Universidad Simón Bolívar</p>
+        <p>Publicación web elaborada con base en los objetivos del programa oficial de Cisco.</p>
+    </footer>
+</div>
+
+</body>
+</html>
